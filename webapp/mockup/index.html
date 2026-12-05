@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractal Mafia — Mandelbrot on a 3-node MPI cluster</title>
+<style>
+  :root{
+    --bg:#0E0E10; --surface:#17171B; --raised:#1F1F25; --border:#2A2A31;
+    --accent:#FF7A1A; --accent-hover:#FF9440; --accent-pressed:#E5600A; --accent-glow:rgba(255,122,26,0.18);
+    --text:#F4F4F5; --text-secondary:#A1A1AA; --text-muted:#71717A;
+    --success:#22C55E; --error:#EF4444; --warning:#F5B301; --info:#38BDF8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono", ui-monospace, Menlo, monospace;}
+  .wrap{max-width:1440px; margin:0 auto; padding:24px;}
+  .sample-tag{
+    display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--text-muted); background:var(--raised);
+    border:1px solid var(--border); border-radius:6px; padding:2px 8px;
+  }
+
+  /* ---- Top bar ---- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:16px 24px; margin-bottom:24px; gap:16px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .logo{
+    width:40px; height:40px; border-radius:10px; background:var(--accent);
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .brand h1{font-size:18px; margin:0; font-weight:700;}
+  .brand p{font-size:12px; margin:2px 0 0; color:var(--text-secondary);}
+  .tabs{display:flex; gap:8px;}
+  .tab-chip{
+    padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600;
+    background:var(--raised); border:1px solid var(--border); color:var(--text-secondary);
+    cursor:pointer;
+  }
+  .tab-chip.active{background:var(--accent); color:#1a0e04; border-color:var(--accent);}
+  .status-chip{
+    display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;
+    background:rgba(34,197,94,0.12); color:var(--success); border:1px solid rgba(34,197,94,0.3);
+    border-radius:999px; padding:6px 14px;
+  }
+  .status-dot{width:8px; height:8px; border-radius:50%; background:var(--success);}
+
+  /* ---- Section eyebrow ---- */
+  .eyebrow{
+    font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--text-muted); margin:32px 0 12px;
+  }
+
+  /* ---- Card ---- */
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px;
+  }
+
+  /* ---- Hero ---- */
+  .hero-card{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;}
+  .hero-card h2{font-size:20px; margin:0 0 6px;}
+  .hero-card .sub{font-size:13px; color:var(--text-secondary); margin:0;}
+  .badge-pass{
+    display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+    background:rgba(34,197,94,0.12); color:var(--success); border:1px solid rgba(34,197,94,0.3);
+    border-radius:10px; padding:8px 14px; white-space:nowrap;
+  }
+
+  /* ---- Tab 1 body layout ---- */
+  .tab1-body{display:flex; gap:24px; margin-top:24px; align-items:flex-start; flex-wrap:wrap;}
+  .param-card{width:320px; flex-shrink:0;}
+  .param-card h3{font-size:16px; margin:0 0 16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; color:var(--text-secondary); margin-bottom:6px;}
+  .field input[type=text], .field select{
+    width:100%; background:var(--raised); border:1px solid var(--border); color:var(--text);
+    border-radius:10px; padding:10px 12px; font-size:14px; font-family:"JetBrains Mono", monospace;
+  }
+  .field input:focus, .field select:focus{
+    outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow);
+  }
+  .radio-row{display:flex; gap:16px; font-size:13px; color:var(--text-secondary); margin-bottom:4px;}
+  .radio-row label{display:flex; align-items:center; gap:6px; cursor:pointer;}
+  .btn{
+    display:block; width:100%; text-align:center; border-radius:10px; padding:12px 16px;
+    font-size:14px; font-weight:700; border:1px solid transparent; cursor:pointer;
+  }
+  .btn-primary{background:var(--accent); color:#1a0e04;}
+  .btn-primary:hover{background:var(--accent-hover);}
+  .btn-secondary{
+    background:var(--raised); color:var(--text); border-color:var(--border); margin-top:10px;
+  }
+
+  .results-col{flex:1; min-width:360px; display:flex; flex-direction:column; gap:24px;}
+  .panels{display:flex; gap:24px; flex-wrap:wrap;}
+  .panel{flex:1; min-width:280px;}
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .panel-head h4{font-size:14px; margin:0; font-weight:600;}
+  .chip-group{display:flex; gap:6px;}
+  .chip-sm{
+    font-size:11px; font-weight:600; padding:4px 10px; border-radius:999px;
+    background:var(--raised); border:1px solid var(--border); color:var(--text-secondary);
+  }
+  .chip-sm.active{background:var(--accent); color:#1a0e04; border-color:var(--accent);}
+  .img-box{
+    position:relative; aspect-ratio:1/1; background:#070711; border:1px solid var(--border);
+    border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center;
+  }
+  .img-box svg{width:72%; height:72%;}
+
+  /* ---- Table ---- */
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  thead th{
+    background:var(--raised); color:var(--text-secondary); font-size:12px; font-weight:600;
+    text-align:left; padding:10px 14px; border-bottom:1px solid var(--border);
+  }
+  thead th.num{text-align:right;}
+  tbody td{padding:12px 14px; border-bottom:1px solid var(--border);}
+  tbody td.num{text-align:right; font-family:"JetBrains Mono", monospace;}
+  tbody tr.best td:first-child{border-left:3px solid var(--accent); padding-left:11px;}
+  .pass-pill{
+    display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700;
+    color:var(--success); background:rgba(34,197,94,0.12); border-radius:8px; padding:3px 8px;
+  }
+  .table-foot{display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:12px;}
+  .table-foot p{font-size:12px; color:var(--text-muted); margin:0;}
+  .dl-group{display:flex; gap:10px;}
+  .btn-sm{
+    font-size:13px; font-weight:600; padding:8px 14px; border-radius:10px;
+    background:var(--raised); border:1px solid var(--border); color:var(--text); cursor:pointer;
+  }
+
+  /* ---- Tab 2 ---- */
+  .steps{display:flex; gap:24px; flex-wrap:wrap;}
+  .step-card{flex:1; min-width:280px; position:relative;}
+  .step-num{
+    font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+  .step-card h4{font-size:15px; margin:0 0 14px;}
+  .before-box{
+    aspect-ratio:1/1; background:#070711; border:1px solid var(--border); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .before-box .tag{
+    position:absolute; top:10px; left:10px; font-size:11px; font-weight:600;
+    background:rgba(0,0,0,0.5); color:var(--text-secondary); padding:3px 8px; border-radius:6px;
+  }
+  .before-box svg{width:60%; height:60%;}
+  .dropzone{
+    aspect-ratio:1/1; border:1.5px dashed var(--border); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; background:var(--raised);
+  }
+  .dropzone img{width:46%; opacity:.5;}
+  .toggle-row{display:flex; gap:8px; margin-bottom:14px;}
+  .toggle{
+    flex:1; text-align:center; font-size:13px; font-weight:600; padding:8px 10px;
+    border-radius:10px; background:var(--raised); border:1px solid var(--border); color:var(--text-secondary);
+  }
+  .toggle.active{background:var(--accent); color:#1a0e04; border-color:var(--accent);}
+  .slider-row label{font-size:12px; color:var(--text-secondary); display:block; margin-bottom:8px;}
+  .slider{width:100%; accent-color:var(--accent); margin-bottom:16px;}
+  .swatches{display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;}
+  .swatch{width:30px; height:30px; border-radius:8px; border:2px solid transparent;}
+  .swatch.selected{border-color:var(--text);}
+  .note-strip{
+    margin-top:24px; font-size:13px; color:var(--text-secondary); background:var(--raised);
+    border:1px solid var(--border); border-radius:12px; padding:14px 18px;
+  }
+
+  footer{
+    margin-top:32px; text-align:center; font-size:12px; color:var(--text-muted);
+    border-top:1px solid var(--border); padding:20px 0 8px;
+  }
+  footer a{color:var(--text-secondary); text-decoration:underline;}
+
+  @media (max-width:1024px){
+    .tab1-body{flex-direction:column;}
+    .param-card{width:100%;}
+  }
+  @media (max-width:480px){
+    .panels{flex-direction:column;}
+    .steps{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 01 Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🜛</div>
+      <div>
+        <h1>Fractal Mafia</h1>
+        <p>Mandelbrot on a 3-node MPI cluster</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab-chip active">Official comparison</div>
+      <div class="tab-chip">Color Lab</div>
+    </div>
+    <div class="status-chip"><span class="status-dot"></span>Cluster: 3 nodes up</div>
+  </div>
+
+  <!-- 02 Tab 1 -->
+  <div class="eyebrow">Tab 1 — Official comparison</div>
+  <div class="card hero-card">
+    <div>
+      <h2>Serial vs Parallel, same settings</h2>
+      <p class="sub">Same parameters, three scheduling strategies</p>
+    </div>
+    <div class="badge-pass">✓ PASS — Parallel output matches serial exactly</div>
+  </div>
+
+  <div class="tab1-body">
+    <!-- Parameter card -->
+    <div class="card param-card">
+      <h3>Parameter card <span class="sample-tag" style="float:right;">Sample</span></h3>
+      <div class="field">
+        <label>width</label>
+        <input type="text" value="2000" class="mono">
+      </div>
+      <div class="field">
+        <label>height</label>
+        <input type="text" value="2000" class="mono">
+      </div>
+      <div class="field">
+        <label>max_iter</label>
+        <input type="text" value="1000" class="mono">
+      </div>
+      <div class="field">
+        <label>workers</label>
+        <select><option>2 / 4</option></select>
+      </div>
+      <div class="radio-row">
+        <label><input type="radio" name="sched" checked> block</label>
+        <label><input type="radio" name="sched"> cyclic</label>
+        <label><input type="radio" name="sched"> dynamic</label>
+      </div>
+      <div class="field">
+        <label>batch size (k)</label>
+        <select><option>1 / 8 / 64</option></select>
+      </div>
+      <button class="btn btn-primary">Run serial + parallel</button>
+      <button class="btn btn-secondary">Reset</button>
+    </div>
+
+    <!-- Results column -->
+    <div class="results-col">
+      <div class="panels">
+        <div class="card panel">
+          <div class="panel-head">
+            <h4>Serial</h4>
+            <div class="chip-group"><span class="chip-sm active">block</span><span class="chip-sm">cyclic</span><span class="chip-sm">dynamic</span></div>
+          </div>
+          <div class="img-box">
+            <svg viewBox="0 0 100 100"><circle cx="38" cy="50" r="24" fill="#09091a" stroke="#1a3a6b" stroke-width="1"/><circle cx="62" cy="50" r="13" fill="#09091a" stroke="#1a3a6b" stroke-width="1"/></svg>
+          </div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head">
+            <h4>Cyclic</h4>
+            <div class="chip-group"><span class="chip-sm">block</span><span class="chip-sm active">cyclic</span><span class="chip-sm">dynamic</span></div>
+          </div>
+          <div class="img-box">
+            <svg viewBox="0 0 100 100"><circle cx="38" cy="50" r="24" fill="#09091a" stroke="#1a3a6b" stroke-width="1"/><circle cx="62" cy="50" r="13" fill="#09091a" stroke="#1a3a6b" stroke-width="1"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th><th class="num">Workers</th><th class="num">Time (s)</th>
+              <th class="num">Speedup</th><th>Match</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>serial</td><td class="num">1</td><td class="num">30.316</td>
+              <td class="num">1.00x</td><td><span class="pass-pill">PASS</span></td>
+            </tr>
+            <tr>
+              <td>block</td><td class="num">4</td><td class="num">8.152</td>
+              <td class="num">3.72x</td><td><span class="pass-pill">PASS</span></td>
+            </tr>
+            <tr class="best">
+              <td>cyclic</td><td class="num">4</td><td class="num">7.023</td>
+              <td class="num">4.32x</td><td><span class="pass-pill">PASS</span></td>
+            </tr>
+            <tr>
+              <td>dynamic (k=8)</td><td class="num">4</td><td class="num">8.017</td>
+              <td class="num">3.78x</td><td><span class="pass-pill">PASS</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-foot">
+          <p>Speedup = T(1 worker) / T(N) &nbsp;·&nbsp; <span class="sample-tag">Sample</span></p>
+          <div class="dl-group">
+            <button class="btn-sm">Download CSV</button>
+            <button class="btn-sm">Download PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 Tab 2 -->
+  <div class="eyebrow">Tab 2 — Color Lab</div>
+  <div class="card">
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">Step 1</div>
+        <h4>Choose the Mandelbrot result</h4>
+        <div class="before-box">
+          <span class="tag">Before</span>
+          <svg viewBox="0 0 100 100"><circle cx="38" cy="50" r="24" fill="#09091a" stroke="#333" stroke-width="1"/><circle cx="62" cy="50" r="13" fill="#09091a" stroke="#333" stroke-width="1"/></svg>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Step 2</div>
+        <h4>Upload your image</h4>
+        <div class="dropzone">
+          <svg viewBox="0 0 100 100"><circle cx="38" cy="50" r="24" fill="#fff" stroke="#999" stroke-width="1"/><circle cx="62" cy="50" r="13" fill="#fff" stroke="#999" stroke-width="1"/></svg>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Step 3 <span class="sample-tag" style="float:right;">Sample</span></div>
+        <h4>Style</h4>
+        <div class="toggle-row">
+          <div class="toggle active">Palette from image</div>
+          <div class="toggle">Tint filter</div>
+        </div>
+        <div class="slider-row">
+          <label>Palette size</label>
+          <input type="range" class="slider" min="2" max="8" value="4">
+        </div>
+        <div class="swatches">
+          <div class="swatch selected" style="background:#FF7A1A;"></div>
+          <div class="swatch" style="background:#FFFFFF;"></div>
+          <div class="swatch" style="background:#3B82F6;"></div>
+          <div class="swatch" style="background:#22C55E;"></div>
+          <div class="swatch" style="background:#F5B301;"></div>
+          <div class="swatch" style="background:#EF4444;"></div>
+          <div class="swatch" style="background:#A855F7;"></div>
+          <div class="swatch" style="background:#D08770;"></div>
+        </div>
+        <button class="btn btn-primary">Apply colours</button>
+        <button class="btn btn-secondary">Download PNG</button>
+      </div>
+    </div>
+    <div class="note-strip">Coloring happens after the computation. Not part of any timing.</div>
+  </div>
+
+  <footer>
+    SCx61 Distributed Computing capstone — Fractal Mafia · <a href="https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot">GitHub repo</a>
+  </footer>
+
+</div>
+</body>
+</html>
