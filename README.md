@@ -10,7 +10,7 @@ Team Fractal Mafia — SCx61 Distributed Computing, Faculty of Computers and AI 
 |---|---|---|
 | Member 1 (Serial + Correctness) | Ahmed Mohamed Ahmed Mahgoub | [FILL: handle] |
 | Member 2 (Block + Cyclic) | Toqa Essam Morteda | [FILL: handle] |
-| Member 3 (Dynamic + Benchmarks) | Mohamed El-Sayed Mohamed | [FILL: handle] |
+| Member 3 (Dynamic + Benchmarks) | Mohamed El-Sayed Mohamed | [shanab5555] |
 | Member 4 (Integrator & Leader) | Ahmed Hossam Ibrahim Mohamed | [@eng-ahmedhossam](https://github.com/eng-ahmedhossam) |
 
 File ownership and agreed shares are listed in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
