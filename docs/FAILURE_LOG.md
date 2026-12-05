@@ -23,7 +23,7 @@ At first we thought `node2` had stopped or lost its SSH connection, leaving 4 sl
 
 Looking back at `hostfile`, we saw that each of the three containers defines 2 slots (`node0 slots=2`, `node1 slots=2`, `node2 slots=2`), giving 6 slots in total. Unlike `block` and `cyclic` where `N` computing workers use `N` MPI ranks, `mandelbrot_dynamic.py` reserves `rank 0` as a dedicated master that only hands out row batches, so 6 computing workers require `6 + 1 = 7` ranks. Checking `benchmarks/run_benchmarks.sh` against `run.sh` showed that the benchmark script already appended `--oversubscribe` whenever `n > 6`, whereas the `dynamic)` branch in `run.sh` did not.
 
-We updated `run.sh` so that the `dynamic)` target checks `RANKS=$((N + 1))` and adds `--oversubscribe` automatically whenever `RANKS > 6` (commit link: `[FILL: commit URL after Thursday push]`). After that change, running with 7 ranks (1 master + 6 workers) finished cleanly inside `node0`:
+We updated `run.sh` so that the `dynamic)` target checks `RANKS=$((N + 1))` and adds `--oversubscribe` automatically whenever `RANKS > 6` (commit link: https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot-V1/commit/c539a123bbc11d04b1380f81664c39b45251f185). After that change, running with 7 ranks (1 master + 6 workers) finished cleanly inside `node0`:
 
 ```text
 $ docker compose exec -T -u student -w /home/student/work node0 mpirun --hostfile hostfile --oversubscribe -n 7 python3 src/distributed/mandelbrot_dynamic.py --preset test
