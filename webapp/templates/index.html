@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractal Mafia — Mandelbrot Lab</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🜛</div>
+      <div>
+        <h1>Fractal Mafia</h1>
+        <p>Mandelbrot on a 3-node MPI cluster</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-chip active" data-tab="tab1">Official comparison</button>
+      <button class="tab-chip" data-tab="tab2">Color Lab</button>
+    </div>
+    <div class="status-chip" id="cluster-chip">
+      <span class="status-dot"></span>cluster status unknown
+    </div>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="tab1" class="tab-panel active">
+    <div class="eyebrow">Tab 1 — Official comparison</div>
+
+    <div class="card hero-card" id="hero-banner" style="display:none;">
+      <div>
+        <h2 id="hero-title">—</h2>
+        <p class="sub" id="hero-sub">Same parameters, three scheduling strategies</p>
+      </div>
+      <div class="badge" id="hero-badge"></div>
+    </div>
+
+    <div class="tab1-body">
+      <!-- Parameter card -->
+      <form class="card param-card" id="run-form">
+        <h3>Parameters</h3>
+
+        <div class="field">
+          <label>Preset</label>
+          <select name="preset" id="preset-select">
+            <option value="official">official (2000×2000, max_iter 1000)</option>
+            <option value="test" selected>test (300×203, max_iter 300 — fast)</option>
+          </select>
+        </div>
+        <p class="warning-note" id="official-warning" style="display:none;">
+          ⚠ official preset can take several minutes. Try "test" first.
+        </p>
+
+        <div class="field">
+          <label>width (optional override)</label>
+          <input type="text" name="width" placeholder="use preset" class="mono">
+        </div>
+        <div class="field">
+          <label>height (optional override)</label>
+          <input type="text" name="height" placeholder="use preset" class="mono">
+        </div>
+        <div class="field">
+          <label>max_iter (optional override)</label>
+          <input type="text" name="max_iter" placeholder="use preset" class="mono">
+        </div>
+
+        <div class="field">
+          <label>Workers (computing ranks)</label>
+          <select name="workers">
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Dynamic batch size (k)</label>
+          <select name="batch">
+            <option value="1">1</option>
+            <option value="8" selected>8</option>
+            <option value="64">64</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="run-btn">Run serial + parallel</button>
+        <button type="button" class="btn btn-secondary" id="cancel-btn" style="display:none;">Cancel</button>
+      </form>
+
+      <!-- Results column -->
+      <div class="results-col">
+        <div class="panels">
+          <div class="card panel">
+            <div class="panel-head"><h4>Serial</h4></div>
+            <div class="img-box" id="serial-img-box">
+              <p class="placeholder-text">Run serial + parallel to see output</p>
+            </div>
+          </div>
+          <div class="card panel">
+            <div class="panel-head">
+              <h4>Parallel</h4>
+              <div class="chip-group" id="version-picker">
+                <span class="chip-sm active" data-version="block">block</span>
+                <span class="chip-sm" data-version="cyclic">cyclic</span>
+                <span class="chip-sm" data-version="dynamic">dynamic</span>
+              </div>
+            </div>
+            <div class="img-box" id="parallel-img-box">
+              <p class="placeholder-text">Run serial + parallel to see output</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="log-card" style="display:none;">
+          <h4>Run log</h4>
+          <pre class="log-box mono" id="log-box"></pre>
+        </div>
+
+        <div class="card" id="table-card" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Version</th><th class="num">Workers</th><th class="num">Time (s)</th>
+                <th class="num">Speedup</th><th class="num">Efficiency</th>
+                <th class="num">Imbalance</th><th>Match</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+          <div class="table-foot">
+            <p id="baseline-note">Speedup = T(serial) / T(N)</p>
+            <div class="dl-group">
+              <button class="btn-sm" id="download-csv-btn">Download CSV</button>
+              <button class="btn-sm" id="download-png-btn">Download side-by-side PNG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab2" class="tab-panel">
+    <div class="eyebrow">Tab 2 — Color Lab</div>
+
+    <div class="card">
+      <div class="steps">
+        <!-- Step 1 -->
+        <div class="step-card">
+          <div class="step-num">Step 1</div>
+          <h4>Current Mandelbrot result</h4>
+          <p class="caption">
+            Uses your latest serial run (<span class="mono">results/web_serial.npy</span> or
+            <span class="mono">results/official_serial.npy</span>). If none exists yet, a quick
+            <span class="mono">test</span> preset run is computed automatically.
+          </p>
+          <p class="caption">
+            Interior pixels inside the Mandelbrot set always stay pure black (<span class="mono">#000000</span>)
+            so the fractal boundary stays crisp regardless of palette.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <div class="step-num">Step 2</div>
+          <h4>Upload your image</h4>
+          <div class="dropzone" id="cl-dropzone" tabindex="0" role="button" aria-label="Upload an image">
+            <input type="file" id="cl-file-input" accept=".png,.jpg,.jpeg,.webp" hidden>
+            <div class="dropzone-prompt" id="cl-dropzone-prompt">
+              <p class="placeholder-text">Drop an image here or click to browse</p>
+              <p class="caption">PNG, JPG, JPEG, or WEBP · max 5 MB</p>
+            </div>
+            <img id="cl-upload-preview" class="dropzone-preview" alt="Uploaded preview" style="display:none;">
+          </div>
+
+          <div class="slider-row">
+            <label for="cl-palette-size">
+              Palette size: <span class="mono" id="cl-palette-size-val">8</span> colors
+            </label>
+            <input type="range" id="cl-palette-size" class="slider" min="4" max="16" value="8">
+          </div>
+
+          <div class="swatches" id="cl-swatches">
+            <p class="caption">Upload an image to extract its color palette.</p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+          <div class="step-num">Step 3</div>
+          <h4>Style</h4>
+
+          <div class="toggle-row" id="cl-mode-toggle">
+            <button type="button" class="toggle active" data-mode="palette">Palette from image</button>
+            <button type="button" class="toggle" data-mode="tint">Tint filter</button>
+          </div>
+
+          <div id="cl-palette-controls">
+            <p class="caption">
+              Recolors the Mandelbrot iteration array using the palette extracted from your image.
+            </p>
+            <button type="button" class="btn btn-primary" id="cl-apply-palette-btn">
+              Apply colours to Mandelbrot
+            </button>
+          </div>
+
+          <div id="cl-tint-controls" style="display:none;">
+            <div class="field">
+              <label for="cl-colormap-select">Colormap</label>
+              <select id="cl-colormap-select">
+                <option value="mandelbrot">Mandelbrot palette (magma)</option>
+                <option value="inferno">Inferno</option>
+                <option value="viridis">Viridis</option>
+                <option value="sunset">Sunset</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="cl-tint-btn">
+              Colorize my image
+            </button>
+            <p class="caption">Image filter, not a Mandelbrot computation.</p>
+          </div>
+
+          <p class="error-note" id="cl-error" style="display:none;"></p>
+        </div>
+      </div>
+
+      <!-- Before / After results -->
+      <div class="before-after">
+        <div class="result-panel">
+          <div class="panel-head">
+            <h4 id="cl-before-label">Before</h4>
+          </div>
+          <div class="img-box" id="cl-before-box">
+            <p class="placeholder-text">Apply a style to preview Before / After</p>
+          </div>
+        </div>
+
+        <div class="result-panel">
+          <div class="panel-head">
+            <h4 id="cl-after-label">After</h4>
+            <a class="btn-sm" id="cl-download-btn" href="#" download="colorlab_output.png" style="display:none;">
+              Download PNG
+            </a>
+          </div>
+          <div class="img-box" id="cl-after-box">
+            <p class="placeholder-text">Your recolored result will appear here</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-strip">
+        Coloring happens after the computation. It does not change the iteration counts and is not included in any timing.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    SCx61 Distributed Computing capstone — Fractal Mafia · <a href="https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot">GitHub repo</a>
+  </footer>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

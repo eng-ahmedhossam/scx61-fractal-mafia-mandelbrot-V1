@@ -13,3 +13,6 @@ id_rsa*
 *.tar
 *.tar.gz
 .DS_Store
+webapp/uploads/
+webapp/static/generated/
+results/web_*
