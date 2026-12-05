@@ -1,0 +1,6 @@
+# The cluster image installs these from Debian bookworm apt (see docker/Dockerfile),
+# not from pip. These are the versions we expect inside the nodes.
+# Run "bash run.sh versions" to print the real versions and paste them in README section 11.
+numpy==1.24.2
+mpi4py==3.1.4
+# also in the image: Open MPI 4.1.4, Python 3.11.2, matplotlib and Pillow (apt versions)
