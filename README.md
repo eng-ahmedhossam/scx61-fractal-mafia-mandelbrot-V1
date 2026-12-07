@@ -9,7 +9,7 @@ Team Fractal Mafia — SCx61 Distributed Computing, Faculty of Computers and AI 
 | Role | Member | GitHub |
 |---|---|---|
 | Member 1 (Serial + Correctness) | Ahmed Mohamed Ahmed Mahgoub | [FILL: handle] |
-| Member 2 (Block + Cyclic) | Toqa Essam Morteda | [FILL: handle] |
+| Member 2 (Block + Cyclic) | Toqa Essam Morteda | [@Toka-bella](https://github.com/Toka-bella) |
 | Member 3 (Dynamic + Benchmarks) | Mohamed El-Sayed Mohamed | [shanab5555] |
 | Member 4 (Integrator & Leader) | Ahmed Hossam Ibrahim Mohamed | [@eng-ahmedhossam](https://github.com/eng-ahmedhossam) |
 
