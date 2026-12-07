@@ -6,7 +6,7 @@ Edit the `[FILL]` handles before the `v1.0` freeze.
 | Role | Member | GitHub | Parts owned | Share (agreed by the team) |
 |---|---|---|---|---|
 | Member 1 (Serial + Correctness) | Ahmed Mohamed Ahmed Mahgoub | [FILL: handle] | `src/serial/mandelbrot_serial.py`, `src/common/`, `data/`, `tests/test_correctness.py`, `tests/compare_images.py` | 25% |
-| Member 2 (Static/Cyclic + Benchmarks) | Toqa Essam Morteda | [FILL: handle] | `src/distributed/mandelbrot_block.py`, `src/distributed/mandelbrot_cyclic.py`, `benchmarks/`, `docs/speedup.png`, `docs/splits.png`, `docs/batch_size.png` | 25% |
+| Member 2 (Static/Cyclic + Benchmarks) | Toqa Essam Morteda | @Toka-bella | `src/distributed/mandelbrot_block.py`, `src/distributed/mandelbrot_cyclic.py`, `benchmarks/`, `docs/speedup.png`, `docs/splits.png`, `docs/batch_size.png` | 25% |
 | Member 3 (Dynamic Extension + Failure Log & Slides) | Mohamed El-Sayed Mohamed | [FILL: handle] | `src/distributed/mandelbrot_dynamic.py`, `docs/FAILURE_LOG.md`, `docs/generate_slides.py`, `docs/slides.pdf` | 25% |
 | Member 4 (Integrator & Leader) | Ahmed Hossam Ibrahim Mohamed | @eng-ahmedhossam | `README.md`, `docker-compose.yml`, `docker/`, `hostfile`, `Makefile`, `run.sh`, `requirements.txt`, `CONTRIBUTIONS.md`, `docs/architecture.png`, `docs/AI_LOG.md`, `docs/REQUIREMENTS_MAP.md`, `docs/screenshots/`, demo video, fresh-clone test | 25% |
 
