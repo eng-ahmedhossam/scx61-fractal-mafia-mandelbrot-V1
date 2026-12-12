@@ -44,8 +44,8 @@ Every version imports `mandelbrot_row()` from `src/common/row_function.py`, so o
 You need Docker Desktop and Git. If another lab cluster using `node0`, `node1`, `node2` is already running, stop it first with `docker compose down`.
 
 ```bash
-git clone https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot.git
-cd scx61-fractal-mafia-mandelbrot
+git clone https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot-V1.git
+cd scx61-fractal-mafia-mandelbrot-V1
 docker compose up -d --build
 make run          # runs serial, block, cyclic, dynamic and checks pixel equality
 make test         # runs all 20 correctness cases on the 300x203 preset

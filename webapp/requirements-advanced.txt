@@ -1,0 +1,3 @@
+# only needed for the advanced (pretrained model) mode
+# pip install -r webapp/requirements-advanced.txt
+torch

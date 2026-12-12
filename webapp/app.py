@@ -13,9 +13,11 @@ from flask import Flask, jsonify, render_template, request, send_file, send_from
 
 import colorlab
 import runner
+from colorize_route import colorize_bp
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = colorlab.MAX_UPLOAD_BYTES + 1024 * 1024
+app.register_blueprint(colorize_bp, url_prefix="/colorize")
 
 
 class ColorLabState:
