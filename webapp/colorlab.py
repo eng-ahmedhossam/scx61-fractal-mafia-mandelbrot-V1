@@ -101,8 +101,10 @@ def save_upload(file_storage):
         raise UploadError(f"Unsupported file type {ext!r}. Allowed: {allowed}")
 
     stream = file_storage.stream
-    if stream.seekable():
-        stream.seek(0)
+    try:
+        stream.seek(0)          # SpooledTemporaryFile only gained .seekable() in Python 3.11
+    except (AttributeError, OSError):
+        pass
     data = stream.read(MAX_UPLOAD_BYTES + 1)
     if not data:
         raise UploadError("Uploaded file is empty.")

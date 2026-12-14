@@ -8,9 +8,9 @@ Team Fractal Mafia — SCx61 Distributed Computing, Faculty of Computers and AI 
 
 | Role | Member | GitHub |
 |---|---|---|
-| Member 1 (Serial + Correctness) | Ahmed Mohamed Ahmed Mahgoub | [ahmedasaker05] (https://github.com/ahmedasaker05) |
-| Member 2 (Block + Cyclic) | Toqa Essam Morteda | [@Toka-bella](https://github.com/Toka-bella) |
-| Member 3 (Dynamic + Benchmarks) | Mohamed El-Sayed Mohamed | [shanab5555] (https://github.com/shanab5555) |
+| Member 1 (Serial + Correctness) | Ahmed Mohamed Ahmed Mahgoub | [@ahmedasaker05](https://github.com/ahmedasaker05) |
+| Member 2 (Block + Cyclic + Benchmarks) | Toqa Essam Morteda | [@Toka-bella](https://github.com/Toka-bella) |
+| Member 3 (Dynamic + Failure log & slides) | Mohamed El-Sayed Mohamed | [@shanab5555](https://github.com/shanab5555) |
 | Member 4 (Integrator & Leader) | Ahmed Hossam Ibrahim Mohamed | [@eng-ahmedhossam](https://github.com/eng-ahmedhossam) |
 
 File ownership and agreed shares are listed in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
@@ -18,6 +18,8 @@ File ownership and agreed shares are listed in [CONTRIBUTIONS.md](CONTRIBUTIONS.
 ## 3. Demo
 
 - Demo video (3–5 min): [FILL: link]
+- Slides (10 pages, 10-minute talk): [docs/slides.pdf](docs/slides.pdf)
+- Web app (Tab 1 runs the comparison, Tab 2 colours a photo): [webapp/](webapp/), commands in section 6
 - LinkedIn post: [FILL: link by 26/12]
 - Official 2000 x 2000 image rendered by our code:
 
@@ -61,6 +63,33 @@ docker compose exec -T -u student -w /home/student/work node0 mpirun --hostfile 
 docker compose exec -T -u student -w /home/student/work node0 python3 tests/test_correctness.py
 docker compose exec -T -u student -w /home/student/work node0 mpirun --hostfile hostfile -n 4 python3 src/distributed/mandelbrot_cyclic.py --out results/official_cyclic.npy
 ```
+
+### Web app (the TA's "small website" idea)
+
+`webapp/` is a small Flask app for the demo, and it runs on your laptop, not inside a container.
+
+**Tab 1, Official comparison.** Pick the preset and the worker count, press run, and the app starts serial, block, cyclic and dynamic the same way `run.sh` does, then shows the time, speedup, efficiency and imbalance of each one with a PASS/FAIL against the serial image and both images side by side.
+
+![The web app, Tab 1 Official comparison](docs/screenshots/webapp_tabs.png)
+
+**Tab 2, Color Lab.** Upload an image, the app extracts its colour palette, and it recolours the Mandelbrot array with that palette. The four routes are `/colorlab/upload` (check and save the image, return its palette), `/colorlab/palette` (extract again at another palette size), `/colorlab/apply_palette` (recolour the Mandelbrot) and `/colorlab/tint` (a colormap filter on the uploaded image).
+
+![Color Lab after an upload, with the extracted palette](docs/screenshots/colorlab_palette.png)
+
+![Before and after: the same iteration counts in the default colours, then recoloured with the palette](docs/screenshots/colorlab_before_after.png)
+
+Run it (the cluster must be up, `docker compose up -d`, because the app runs the scripts through `docker compose exec`):
+
+```bash
+python3 -m pip install -r webapp/requirements.txt
+python3 webapp/app.py
+```
+
+On Windows use `py -m pip install -r webapp\requirements.txt` then `py webapp\app.py`, and open http://127.0.0.1:5000. If Docker is not running you can start it with `LOCAL=1 python3 webapp/app.py`, which runs the scripts straight on your machine (that needs Open MPI and `mpi4py` installed locally).
+
+**The honest boundary:** colouring happens after the computation. It never changes the iteration counts, it is never inside a timing, and it is not part of any PASS/FAIL. The note strip under the tab says so, and `docs/COLORIZE.md` explains both colouring modes (the pretrained model and our own rules).
+
+Slides for the 10-minute talk: [docs/slides.pdf](docs/slides.pdf). Requirement-by-requirement status: [docs/REQUIREMENTS_MAP.md](docs/REQUIREMENTS_MAP.md).
 
 Other targets in `run.sh`: `check`, `versions`, `serial`, `static`, `cyclic`, `dynamic`, `image`, and `clean`. Set `WORKERS_N` to change the worker count (for example, `WORKERS_N=2 make cyclic`). Do not report timings from `--preset test`.
 

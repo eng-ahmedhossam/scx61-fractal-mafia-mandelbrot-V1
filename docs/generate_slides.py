@@ -122,7 +122,7 @@ def main() -> None:
                 fontsize=12.5, fontweight="bold", color=NAVY)
         ax.text(0.8, 1.85, "Course: SCx61 Distributed Computing | Faculty of Computers & AI, Benha University | Fall 2026",
                 fontsize=11.5, color=SLATE)
-        ax.text(0.8, 1.35, "Repository: https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot",
+        ax.text(0.8, 1.35, "Repository: https://github.com/eng-ahmedhossam/scx61-fractal-mafia-mandelbrot-V1",
                 fontsize=11, color=TEAL, family="monospace")
         pdf.savefig(fig)
         plt.close(fig)
@@ -132,7 +132,7 @@ def main() -> None:
                             "Why one machine is slow and why equal row counts still leave cores waiting")
         bullets = [
             "Each pixel iterates z = z^2 + c up to max_iter = 1000 (4,000,000 pixels at 2000x2000).",
-            f"Serial baseline takes {t_ser}s median on 1 process (zoom region x in [-1.0, 0.3], y in [-0.15, 0.95]).",
+            f"Serial baseline takes {t_ser}s median on 1 process\n(zoom region x in [-1.0, 0.3], y in [-0.15, 0.95]).",
             "Pixels inside the set run all 1000 steps; outer pixels escape in a few steps.",
             f"Block splitting gives equal row counts, NOT equal work: some ranks wait while\nheavy ranks finish (imbalance = {i_blk4} at 4 workers, 1.21 at 6 workers).",
             "Goal: compare Block, Cyclic, and Dynamic using one shared row function."
@@ -175,7 +175,7 @@ def main() -> None:
 
         # Slide 5
         fig, ax = new_slide("Live Demo Plan (Fast Commands on Running Cluster)", 5,
-                            "Pre-built cluster (node0..node2 healthy); demo takes < 30 seconds (video ready as fallback)")
+                            "Pre-built cluster (node0..node2 healthy); the five commands below take about a minute (video ready as fallback)")
         demo_lines = [
             ("1. Verify 3 Nodes (6 slots)", "docker compose exec -T -u student -w /home/student/work node0 mpirun --hostfile hostfile -n 6 hostname"),
             ("2. MPI Block (4 workers)", "docker compose exec -T -u student -w /home/student/work node0 mpirun --hostfile hostfile -n 4 python3 src/distributed/mandelbrot_block.py"),
@@ -271,10 +271,13 @@ def main() -> None:
         fig, ax = new_slide("Team Contributions (Fractal Mafia)", 10,
                             "Every member commits from their own GitHub account and can explain every part")
         table_text = (
-            "1. Ahmed Mohamed Ahmed Mahgoub (Member 1): src/serial/mandelbrot_serial.py, row_function.py, test_correctness.py (20/20 PASS)\n\n"
-            "2. Toqa Essam Morteda (Member 2): src/distributed/mandelbrot_block.py, mandelbrot_cyclic.py, busy-time & imbalance\n\n"
-            "3. Mohamed El-Sayed Mohamed (Member 3): src/distributed/mandelbrot_dynamic.py, benchmarks/, speedup & batch charts\n\n"
-            "4. Ahmed Hossam Ibrahim Mohamed (Member 4, Leader): Repo, Docker, README.md, FAILURE_LOG.md, slides.pdf, run.sh, demo video\n\n"
+            "1. Ahmed Mohamed Ahmed Mahgoub (Member 1): src/serial/mandelbrot_serial.py,\n"
+            "   src/common/row_function.py, tests/test_correctness.py (20/20 PASS)\n\n"
+            "2. Toqa Essam Morteda (Member 2): src/distributed/mandelbrot_block.py,\n"
+            "   mandelbrot_cyclic.py, benchmarks/ and the three charts\n\n"
+            "3. Mohamed El-Sayed Mohamed (Member 3): src/distributed/mandelbrot_dynamic.py,\n"
+            "   docs/FAILURE_LOG.md, docs/generate_slides.py, docs/slides.pdf\n\n"
+            "4. Ahmed Hossam Ibrahim Mohamed (Member 4, Leader): Repo, Docker, README.md, run.sh, demo video\n\n"
             "See CONTRIBUTIONS.md for GitHub handles, agreed percentages, and matching Git commit history."
         )
         ax.text(0.8, 5.2, table_text, fontsize=12.5, color=NAVY, va="top", linespacing=1.5,

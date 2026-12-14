@@ -76,6 +76,13 @@ def _image_flags(preset, width, height, max_iter):
     return flags
 
 
+def _hostfile_flags():
+    """LOCAL=1 runs on this machine, where node0..node2 do not resolve."""
+    if os.environ.get("LOCAL") == "1":
+        return ["--oversubscribe"]
+    return ["--hostfile", "hostfile"]
+
+
 def _wrap_for_node(inner_argv):
     """Run inner_argv inside node0 (default), or straight on this machine if LOCAL=1."""
     if os.environ.get("LOCAL") == "1":
@@ -96,14 +103,14 @@ def build_command(version, preset, width, height, max_iter, workers, batch, out_
 
     if version in ("block", "cyclic"):
         ranks = workers
-        inner = (["mpirun", "--hostfile", "hostfile", "-n", str(ranks),
+        inner = (["mpirun"] + _hostfile_flags() + ["-n", str(ranks),
                   "python3", SCRIPTS[version]] + image_flags + common_tail)
         return _wrap_for_node(inner)
 
     if version == "dynamic":
         ranks = workers + 1
-        mpi = ["mpirun", "--hostfile", "hostfile"]
-        if ranks > 6:                        # same rule as run.sh's dynamic target
+        mpi = ["mpirun"] + _hostfile_flags()
+        if ranks > 6 and os.environ.get("LOCAL") != "1":   # same rule as run.sh
             mpi.append("--oversubscribe")
         inner = (mpi + ["-n", str(ranks), "python3", SCRIPTS["dynamic"],
                         "--batch", str(batch)] + image_flags + common_tail)
@@ -249,7 +256,7 @@ def run_all(preset, width, height, max_iter, workers, batch, cancel_event=None, 
         table.append(row)
         if not passed:
             return dict(ok=False, cancelled=False, runs=runs, table=table,
-                        error=f"{version} does not match serial â€” see compare_message")
+                        error=f"{version} does not match serial - see compare_message")
 
     return dict(ok=True, cancelled=False, runs=runs, table=table)
 

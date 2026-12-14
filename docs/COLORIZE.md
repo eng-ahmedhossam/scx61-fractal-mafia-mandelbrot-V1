@@ -58,7 +58,7 @@ webapp/colorize_route.py          the page at /colorize (Flask blueprint)
 webapp/templates/colorize.html    the page itself
 webapp/requirements-advanced.txt  torch, only for the advanced mode
 models/                           the downloaded model lands here, git ignores it
-samples/                          two black and white pictures and their coloured output
+samples/                          your own black and white pictures (not committed: use any photo)
 ```
 
 ## Running it

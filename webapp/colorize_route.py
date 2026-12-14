@@ -103,8 +103,11 @@ def run():
     except (ValueError, OSError) as exc:
         return jsonify(error=str(exc)), 400
 
-    with Image.open(path) as img:
-        gray = np.array(img.convert("L"))
+    try:
+        with Image.open(path) as img:
+            gray = np.array(img.convert("L"))
+    except (OSError, ValueError):
+        return jsonify(error="That file is not a readable picture."), 400
 
     fallback = ""
     coloured = None

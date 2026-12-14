@@ -11,7 +11,11 @@ cd "$(dirname "$0")"
 
 export MSYS_NO_PATHCONV=1          # stops Git Bash on Windows from rewriting /home/... paths
 N="${WORKERS_N:-4}"
-MPI="${MPIRUN:-mpirun --hostfile hostfile}"
+if [ "${LOCAL:-0}" = "1" ]; then
+  MPI="${MPIRUN:-mpirun --oversubscribe}"     # no Docker here, so node0..node2 do not exist
+else
+  MPI="${MPIRUN:-mpirun --hostfile hostfile}"
+fi
 
 in_node0() {
   if [ "${LOCAL:-0}" = "1" ]; then
