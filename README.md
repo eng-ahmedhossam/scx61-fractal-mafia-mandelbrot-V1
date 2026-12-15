@@ -17,7 +17,7 @@ File ownership and agreed shares are listed in [CONTRIBUTIONS.md](CONTRIBUTIONS.
 
 ## 3. Demo
 
-- Demo video (3–5 min): [FILL: link]
+- Demo video (3–5 min): [https://drive.google.com/drive/folders/16tjtWkH6kQ84VcI2TtuCWaNOBt2VXPD_?usp=sharing]
 - Slides (10 pages, 10-minute talk): [docs/slides.pdf](docs/slides.pdf)
 - Web app (Tab 1 runs the comparison, Tab 2 colours a photo): [webapp/](webapp/), commands in section 6
 - LinkedIn post: [FILL: link by 26/12]
